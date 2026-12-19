@@ -1,0 +1,21 @@
+# Core data science stack (laptop / PC)
+numpy>=1.26
+pandas>=2.1
+matplotlib>=3.8
+scikit-learn>=1.4
+joblib>=1.3
+openpyxl>=3.1
+
+# Deep learning.  On Windows/macOS/Linux x86 use `tensorflow-cpu`;
+# on the Raspberry Pi 4 (64-bit OS) `tensorflow` takes ~10 minutes to install,
+# or train elsewhere and deploy `tflite-runtime` only.
+tensorflow-cpu>=2.16
+
+# ---------------------------------------------------------------------------
+# Raspberry Pi only (uncomment when installing on the device)
+# ---------------------------------------------------------------------------
+# adafruit-blinka
+# adafruit-circuitpython-dht
+# adafruit-circuitpython-mcp3xxx
+# RPi.GPIO
+# tflite-runtime
