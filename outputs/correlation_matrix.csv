@@ -1,0 +1,4 @@
+,temperature_c_smooth,humidity_pct_smooth,soil_moisture_pct_smooth
+temperature_c_smooth,1.0,-0.517,-0.418
+humidity_pct_smooth,-0.517,1.0,-0.152
+soil_moisture_pct_smooth,-0.418,-0.152,1.0

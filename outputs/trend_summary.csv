@@ -1,0 +1,4 @@
+,first,last,delta,slope_per_hour
+temperature_c,11.923,20.825,8.902,0.006
+humidity_pct,92.267,90.817,-1.45,0.007
+soil_moisture_pct,34.675,22.813,-11.862,-0.005
