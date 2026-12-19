@@ -36,86 +36,87 @@ N = 15
 
 SCRIPTS = [
     # 1 title
-    "Hello, my name is Lv Minxiang. In this video I present ProjectSem3_2025: a Raspberry Pi "
-    "plant-monitoring setup that forecasts 30-minute humidity trends 12 hours ahead. The project "
-    "covers a two-week Agile sprint, the hardware build, and a complete data and machine-learning pipeline.",
+    "Good afternoon, I am Lv Minxiang. This walkthrough covers ProjectSem3_2025, a Raspberry Pi "
+    "plant-monitoring build that forecasts 30-minute humidity values up to twelve hours ahead. The "
+    "demonstration moves through the two-week Agile sprint, the physical hardware, and the end-to-end "
+    "data and learning workflow.",
     # 2 overview
-    "The aim was simple: help water a plant at the right time. I set three objectives. First, build "
-    "and validate a low-cost Raspberry Pi sensor setup. Second, prepare a reliable 30-minute dataset. "
-    "Third, compare a simple linear baseline with a lightweight LSTM for a 12-hour forecast. The "
-    "deliverables are source code on GitHub, fifteen figures, a Sprint workbook, a report and this video.",
+    "The core problem is simple: watering a plant at the right moment is easy to miss. Three goals "
+    "guided the work. First, assemble and check a low-cost Raspberry Pi sensing setup. Second, build a "
+    "clean 30-minute dataset. Third, compare a straightforward linear baseline with a compact LSTM over "
+    "a twelve-hour forecast. The submitted outputs are the GitHub source, fifteen figures, the Sprint "
+    "workbook, this report and the video.",
     # 3 agile
-    "For the Agile process I ran one two-week Scrum sprint, from 1 to 14 December 2026. I wrote eleven "
-    "user stories, from sensor research to report and video, with a total estimate of thirty-four hours. "
-    "The burndown chart shows the ideal line and the actual progress. Because I could not clock every "
-    "hour, actual remaining work is the estimated hours of backlog items not yet done; the method is "
-    "documented in the workbook. Version history and the Sprint plan are managed with Git, GitHub and Excel.",
+    "On the Agile side, one two-week Scrum sprint ran from 1 to 14 December 2026. Eleven user stories "
+    "were written, covering sensor research through to report and video, totalling an estimated "
+    "thirty-four hours. The burndown chart contrasts the ideal line with actual progress. Since not "
+    "every hour could be clocked, the actual remaining load is the estimated effort of stories still "
+    "open; this method is explained in the workbook. Git, GitHub and Excel hold the version history and "
+    "Sprint plan.",
     # 4 hardware
-    "The hardware is a Raspberry Pi 5 with an FC-28 soil-moisture comparator board. The board gives a "
-    "digital output, DO. I connect VCC to 3.3 volts on pin 1, GND to pin 6, and DO to GPIO17, pin 11. "
-    "On this module DO is active-low: wet gives zero and dry gives one, which the logger records as one "
-    "hundred and zero percent. The analog output AO is not used because there is no ADC. The full logger "
-    "also supports DHT22 and an MCP3008, but this demo uses the digital path.",
+    "The build uses a Raspberry Pi 5 together with an FC-28 comparator board for soil moisture. The "
+    "board exposes a digital line, DO. VCC goes to 3.3 volts on pin 1, GND to pin 6, and DO to GPIO17 "
+    "on pin 11. This board is active-low, so wet reads zero and dry reads one; the logger turns those "
+    "into one hundred and zero percent. The analog line AO is left unused because no ADC is present. The "
+    "same logger also supports a DHT22 and an MCP3008, but this demo follows the digital route.",
     # 5 setup photos
-    "These four photographs show the final hardware setup: the Raspberry Pi 5 with the FC-28 board, "
-    "the probe in the potted plant, the wiring close-up, and the terminal session.",
+    "The next four pictures document the finished build: the Raspberry Pi 5 and FC-28 board, the probe "
+    "in the potted plant, the wiring close-up, and the terminal readout.",
     # 6 dry and wet states
-    "The two states are shown separately here. In the dry state, the logger prints a soil moisture "
-    "value of 0.0. In the wet state, the same command prints 100.0. The same GPIO17 input therefore "
-    "flips between the two levels, confirming the threshold and wiring.",
-    # 6 data
-    "The modelling data comes from the public COSMOS-UK dataset. I use the Alice Holt site, ALIC1, at "
-    "its native 30-minute resolution, from 1 May to 1 July 2025. That gives two thousand nine hundred "
-    "and twenty-nine rows. COSMOS-UK provides air temperature, relative humidity and soil volumetric "
-    "water content, which map directly to the three columns used in the pipeline. The data are open "
-    "under the Open Government Licence and cited as Cooper et al., 2021. I chose it because the Pi "
-    "loses power at night, so continuous local collection was not possible.",
-    # 7 flow
-    "This diagram summarises the whole system. The upper green path is the hardware validation, which "
-    "is evidence only. The blue path is the modelling pipeline: download the COSMOS-UK data, preprocess "
-    "it, split chronologically, train Ridge and LSTM, evaluate both against persistence, and export "
-    "the LSTM as a TFLite model.",
-    # 8 preprocessing
-    "Preprocessing has three steps. I put the series on a 30-minute grid and fill short gaps by time "
-    "interpolation. Then I remove spikes with a three-point median filter and smooth the result with a "
-    "five-point moving average. Finally, each channel is min-max scaled to the range zero to one. The "
-    "scaler bounds are saved so the same transformation can be reused. Here you can see the raw signal, "
-    "including a large spike, and the denoised line underneath.",
-    # 9 eda
-    "The exploratory analysis shows the main patterns. Temperature averages about fifteen degrees, "
-    "humidity about seventy-six percent, and soil moisture about twenty-six percent. Temperature and "
-    "humidity are negatively correlated, around minus zero point five. The time series shows a clear "
-    "daily cycle and several sharp weather changes. These are exactly the patterns the forecast models "
-    "need to capture.",
-    # 10 models
-    "I compare two models. The Ridge baseline uses twenty-two features: lags from 30 minutes to 24 hours, "
-    "rolling means and standard deviations, time-of-day sine and cosine, and cross-channel lags. It "
-    "predicts all 24 future steps directly. The LSTM takes the last 48 samples, or 24 hours, of the three "
-    "channels and outputs 24 steps. It has 32 units, a dense layer, dropout and early stopping, and only "
-    "six thousand four hundred and fifty-six parameters. Both use the same chronological 80/20 split "
-    "and predict humidity.",
-    # 11 results
-    "On the held-out last twenty percent, Ridge reaches an MAE of 7.66, RMSE 10.47 and R-squared 0.675. "
-    "The LSTM reaches MAE 10.50, RMSE 13.24 and R-squared 0.481. A persistence baseline is much worse, "
-    "with R-squared minus 0.533. Both learned models beat persistence, but Ridge is clearly stronger. "
-    "The reason is that humidity 12 hours ahead is dominated by the current level and the daily cycle, "
+    "The dry and wet states are shown separately here. When the probe is dry, the logger prints 0.0; "
+    "when wet, the same command prints 100.0. The single GPIO17 input therefore flips between the two "
+    "levels, which confirms both the threshold and the wiring.",
+    # 7 data
+    "The modelling dataset is the public COSMOS-UK collection. I took the Alice Holt site, ALIC1, at its "
+    "native 30-minute spacing, between 1 May and 1 July 2025, giving two thousand nine hundred and "
+    "twenty-nine rows. The dataset supplies air temperature, relative humidity and soil volumetric water "
+    "content, which line up with the three pipeline columns. It is open under the Open Government "
+    "Licence and cited after Cooper et al., 2021. It was chosen because the Pi loses power overnight, so "
+    "continuous local recording was not feasible.",
+    # 8 flow
+    "This diagram traces the whole system. The green route at the top is the hardware check, used only "
+    "as evidence. The blue route is the modelling workflow: fetch COSMOS-UK data, preprocess it, split "
+    "by time, train Ridge and LSTM, score both against persistence, and export the LSTM as a TFLite model.",
+    # 9 preprocessing
+    "Preprocessing breaks into three parts. The series is first placed on a 30-minute grid, and short "
+    "gaps are filled by time interpolation. A three-point median filter then removes single-sample "
+    "spikes, and a five-point moving average smooths the remaining noise. Each channel is finally "
+    "min-max scaled to zero to one, and the saved bounds let the same transform be reused. The raw line, "
+    "with its large spike, and the cleaned line appear side by side.",
+    # 10 eda
+    "The exploratory analysis highlights the main patterns. Mean temperature is around fifteen degrees, "
+    "humidity around seventy-six percent, and soil moisture around twenty-six percent. Temperature and "
+    "humidity move oppositely, near minus zero point five. The records show a clear daily cycle "
+    "alongside several sharp weather shifts, which are the patterns the forecasters need to follow.",
+    # 11 models
+    "Two models are compared. The Ridge baseline draws on twenty-two features: lags from thirty minutes "
+    "to twenty-four hours, rolling means and standard deviations, time-of-day sine and cosine terms, "
+    "and cross-channel lags; it outputs all 24 future steps directly. The LSTM reads the last 48 "
+    "samples, or 24 hours, of the three channels and produces 24 steps. It has 32 units, a dense layer, "
+    "dropout and early stopping, with only six thousand four hundred and fifty-six parameters. Both "
+    "share the same chronological 80/20 split and target humidity.",
+    # 12 results
+    "On the last twenty percent held out, Ridge reaches MAE 7.66, RMSE 10.47 and R-squared 0.675; the "
+    "LSTM reaches MAE 10.50, RMSE 13.24 and R-squared 0.481. The persistence reference is weaker "
+    "still, at R-squared minus 0.533. Both learned models clear persistence, but Ridge is noticeably "
+    "stronger. Humidity twelve hours out is governed mostly by the current level and the daily cycle, "
     "which the lag features capture directly.",
-    # 12 error
-    "The error analysis shows that both models make larger mistakes as the forecast horizon grows. Over "
-    "the 572 test origins and 13,728 predictions, Ridge tracks the daily rise and fall more closely, "
-    "while the LSTM misses some peaks. The LSTM trained down to a low training loss but generalised "
-    "worse, which is overfitting on a short and weather-driven series.",
-    # 13 challenges
-    "There are five main limitations. The hardware demo gives only wet or dry states because there is "
-    "no DHT22 or MCP3008. The Pi cannot run continuously at night, so the public dataset is used. COSMOS-UK "
-    "is a field site, not my plant. The LSTM overfits the two-month series, and the burndown uses "
-    "estimate-based actual progress because time tracking was not available. Improvements include adding "
-    "the missing sensors, collecting multi-season data, regularising the LSTM, and recording real effort data.",
-    # 14 conclusion
-    "To conclude: I built a working Raspberry Pi and FC-28 setup, prepared a clean 30-minute public "
-    "dataset, and compared two forecasters. Ridge was the stronger model with R-squared 0.675, but both "
-    "models beat persistence. All code, data, models, figures and the Sprint workbook are on GitHub, and "
-    "the repository link is on this slide. Thank you for watching.",
+    # 13 error
+    "The error review shows both models drifting further from the truth as the horizon lengthens. "
+    "Across the 572 test origins and 13,728 predictions, Ridge follows the daily rise and fall more "
+    "closely, while the LSTM misses some peaks. The LSTM dropped to a low training loss but generalised "
+    "less well, pointing to overfitting on this short, weather-driven series.",
+    # 14 challenges
+    "Five limitations stand out. The hardware demo reports only wet or dry, since there is no DHT22 or "
+    "MCP3008. The Pi cannot stay running overnight, so the public dataset is used. COSMOS-UK is a field "
+    "site rather than my own plant. The LSTM overfits the two-month series, and the burndown relies on "
+    "estimate-based progress because time was not tracked. Future work adds the missing sensors, "
+    "gathers multi-season data, regularises the LSTM, and records real effort.",
+    # 15 conclusion
+    "To wrap up, I assembled a working Raspberry Pi and FC-28 setup, prepared a clean 30-minute public "
+    "dataset, and compared two forecasters. Ridge led with R-squared 0.675, though both models beat "
+    "persistence. The code, data, models, figures and Sprint workbook live on GitHub, and the link "
+    "appears on this slide. Thank you for watching.",
 ]
 
 
@@ -413,9 +414,9 @@ def title_slide(presentation: Presentation):
 def overview_slide(presentation: Presentation):
     slide = add_slide(presentation, "Project overview and objectives")
     add_bullets(slide, 0.55, 1.35, 5.95, 4.9, [
-        ("Problem:", "watering is irregular and moisture / humidity trends are easy to miss."),
-        ("Goal:", "build a Raspberry Pi sensor setup and forecast humidity 12 hours ahead."),
-        ("Data:", "COSMOS-UK 30-minute public data; Raspberry Pi + FC-28 hardware validation."),
+        ("Problem:", "watering tends to be irregular, and moisture or humidity trends are easy to overlook."),
+        ("Goal:", "assemble a Raspberry Pi sensing setup and produce a 12-hour humidity forecast."),
+        ("Data:", "COSMOS-UK 30-minute public records; the Raspberry Pi and FC-28 serve as hardware validation."),
         ("Deliverables:", "GitHub repository, 15 figures, Sprint workbook, report and demo video."),
     ], size=17, space_after=16)
     metrics = [
@@ -729,7 +730,7 @@ def conclusion_slide(presentation: Presentation):
         ("Reproducibility:", "15 figures, data, models, Sprint workbook, report and video."),
     ], size=16, space_after=17)
     add_band(slide, 0.55, 5.45, 7.0, 0.62,
-             "11 functional commits  ·  15 figures  ·  6 hardware images  ·  1 Sprint workbook",
+             "13 commits  ·  15 figures  ·  6 hardware images  ·  1 Sprint workbook",
              GREEN_SOFT, 11.5)
     card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(8.0), Inches(1.4),
                                   Inches(4.85), Inches(4.5))
