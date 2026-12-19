@@ -1,0 +1,13 @@
+{
+  "source": "COSMOS-UK 30-minute API",
+  "site": "ALIC1",
+  "period_utc": [
+    "2025-05-01 00:00:00+00:00",
+    "2025-07-01 00:00:00+00:00"
+  ],
+  "rows": 2929,
+  "soil_parameter": "tdt1_vwc",
+  "licence": "Open Government Licence v3.0",
+  "citation": "Cooper et al. (2021), Earth Syst. Sci. Data 13, 1737-1757, https://doi.org/10.5194/essd-13-1737-2021",
+  "retrieved_utc": "2026-12-13T10:51:35+00:00"
+}
