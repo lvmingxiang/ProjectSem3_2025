@@ -1,0 +1,49 @@
+{
+  "report": {
+    "clean": {
+      "rows_in": 2929,
+      "bad_timestamps": 0,
+      "duplicate_timestamps": 0,
+      "out_of_range_temperature_c": 0,
+      "out_of_range_humidity_pct": 0,
+      "out_of_range_soil_moisture_pct": 0
+    },
+    "resample": {
+      "grid_points": 2929,
+      "missing_slots": 0,
+      "remaining_nan": 0
+    },
+    "denoise": {
+      "median_window": 3,
+      "moving_average_window": 5
+    },
+    "normalisation": {
+      "temperature_c": {
+        "min": 3.4322000000000004,
+        "max": 28.278000000000002
+      },
+      "humidity_pct": {
+        "min": 26.814,
+        "max": 99.98
+      },
+      "soil_moisture_pct": {
+        "min": 22.734,
+        "max": 34.675000000000004
+      }
+    }
+  },
+  "params": {
+    "temperature_c": {
+      "min": 3.4322000000000004,
+      "max": 28.278000000000002
+    },
+    "humidity_pct": {
+      "min": 26.814,
+      "max": 99.98
+    },
+    "soil_moisture_pct": {
+      "min": 22.734,
+      "max": 34.675000000000004
+    }
+  }
+}
