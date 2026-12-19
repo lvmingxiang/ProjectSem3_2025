@@ -1,14 +1,16 @@
 # Plant Moisture and Humidity Forecasting (ProjectSem3_2025)
 
-A Raspberry Pi plant-monitoring project with a complete machine-learning
-pipeline: 30-minute sensor data, denoising and min-max normalisation,
-descriptive analysis, a direct multi-output regression baseline, a
-lightweight LSTM, and a comparison against a persistence forecast.
+This repository builds a Raspberry Pi plant-monitoring system and the full
+machine-learning workflow around it. The pipeline ingests 30-minute sensor
+records, removes noise and rescales the channels, runs descriptive statistics,
+trains a direct multi-output regression baseline together with a compact LSTM,
+and scores both against a simple persistence forecast.
 
-The modelling dataset is the public **COSMOS-UK** 30-minute record for the
-Alice Holt site (ALIC1), 1 May - 1 July 2025 (2,929 samples). The Raspberry Pi
-logger in `src/sensor_logger.py` produces the same CSV schema, so recorded data
-and the public dataset can be swapped without touching the models.
+The models are trained on the public **COSMOS-UK** 30-minute record from the
+Alice Holt site (ALIC1), covering 1 May to 1 July 2025 (2,929 samples). The Pi
+logger in `src/sensor_logger.py` writes the same CSV columns, so local readings
+can be swapped in for the public dataset without any change to the modelling
+code.
 
 ## Layout
 
@@ -97,10 +99,11 @@ licensed under the Open Government Licence v3.0. Data are cited as:
 | LSTM | 10.496 | 13.237 | 0.481 |
 | Persistence | 17.668 | 22.753 | -0.533 |
 
-Both learned models beat the persistence baseline; the linear baseline is
-stronger because humidity at 12-hour lead time is dominated by the current
-level and the daily cycle, which the lag features capture directly. Figures
-09-12 in `figures/` show the comparison and the error growth with horizon.
+Both learned models improve on the persistence reference. The regression model
+does better here because a 12-hour-ahead humidity level is largely set by the
+current reading and the daily cycle, and the lag features capture that cycle
+directly. Figures 09-12 in `figures/` present the side-by-side comparison and
+how error grows with the forecast horizon.
 
 ## Hardware
 
@@ -118,7 +121,7 @@ hardware.
 
 ### Hardware evidence
 
-The `figures/hardware/` folder contains the photographs taken during testing:
+The `figures/hardware/` folder holds the test photographs:
 
 | Image | What it shows |
 |---|---|
@@ -131,6 +134,6 @@ The `figures/hardware/` folder contains the photographs taken during testing:
 
 ## Note on the report
 
-This repository contains code, data, figures, metrics and the Sprint
-workbook. The written report and demo video are separate deliverables and are
-not included here.
+This repository holds the code, data, figures, metrics and Sprint workbook.
+The written report and the demo video are delivered separately and are not
+stored here.
