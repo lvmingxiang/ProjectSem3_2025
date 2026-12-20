@@ -66,14 +66,14 @@ def run(processed_path=None, export_tflite: bool = False) -> dict:
     df = utils.load_processed(processed_path or cfg.PROCESSED_CSV)
     X, Y, origins = features.windowed_arrays(df)
     split = utils.chrono_split(len(X))
-    X_train, X_test = X[:split], X[split:]
-    Y_train, Y_test = Y[:split], Y[split:]
-    origins_test = origins[split:]
+    X_tr, X_te = X[:split], X[split:]
+    Y_tr, Y_te = Y[:split], Y[split:]
+    origins_te = origins[split:]
 
-    # last 15 % of the training block is used for early stopping only
-    val_cut = int(len(X_train) * 0.85)
-    X_fit, X_val = X_train[:val_cut], X_train[val_cut:]
-    Y_fit, Y_val = Y_train[:val_cut], Y_train[val_cut:]
+    # the last 15 % of the training block is reserved for early stopping only
+    val_cut = int(len(X_tr) * 0.85)
+    X_fit, X_val = X_tr[:val_cut], X_tr[val_cut:]
+    Y_fit, Y_val = Y_tr[:val_cut], Y_tr[val_cut:]
 
     model = build_model()
     model.summary(print_fn=lambda line: None)
@@ -97,11 +97,11 @@ def run(processed_path=None, export_tflite: bool = False) -> dict:
         verbose=2,
     )
 
-    pred_scaled = model.predict(X_test, verbose=0)
+    pred_scaled = model.predict(X_te, verbose=0)
     scaler = load_scaler_params()
     low, high = scaler[cfg.TARGET]["min"], scaler[cfg.TARGET]["max"]
     pred = pred_scaled * (high - low) + low
-    actual = Y_test * (high - low) + low
+    actual = Y_te * (high - low) + low
 
     metrics = {
         "model": f"LSTM({cfg.LSTM_UNITS}) direct {cfg.HORIZON_STEPS}-step",
@@ -110,7 +110,7 @@ def run(processed_path=None, export_tflite: bool = False) -> dict:
         "window_steps": cfg.WINDOW_STEPS,
         "train_samples": int(len(X_fit)),
         "validation_samples": int(len(X_val)),
-        "test_samples": int(len(X_test)),
+        "test_samples": int(len(X_te)),
         "overall": utils.regression_metrics(actual, pred),
         "per_horizon": {
             f"h{step + 1}": utils.regression_metrics(actual[:, step], pred[:, step])
@@ -120,7 +120,7 @@ def run(processed_path=None, export_tflite: bool = False) -> dict:
 
     cfg.MODEL_DIR.mkdir(parents=True, exist_ok=True)
     model.save(cfg.LSTM_MODEL)
-    pred_df = features.prediction_frame(origins_test, actual, pred)
+    pred_df = features.prediction_frame(origins_te, actual, pred)
     pred_df.to_csv(cfg.OUTPUT_DIR / "pred_lstm.csv", index=False)
     utils.save_json(metrics, cfg.OUTPUT_DIR / "metrics_lstm.json")
 
@@ -132,13 +132,13 @@ def run(processed_path=None, export_tflite: bool = False) -> dict:
     print(f"[lstm] overall    : {metrics['overall']}")
     print(f"[lstm] model saved: {cfg.LSTM_MODEL}")
 
-    sample = min(len(origins_test) - 1, int(len(origins_test) * 0.6))
-    index = [origins_test[sample] + pd.Timedelta(minutes=cfg.SAMPLE_INTERVAL_MIN * (s + 1))
+    sample_idx = min(len(origins_te) - 1, int(len(origins_te) * 0.6))
+    index = [origins_te[sample_idx] + pd.Timedelta(minutes=cfg.SAMPLE_INTERVAL_MIN * (s + 1))
              for s in range(cfg.HORIZON_STEPS)]
     utils.plot_forecast(
         pd.DatetimeIndex(index),
-        actual[sample],
-        {"LSTM forecast": pred[sample]},
+        actual[sample_idx],
+        {"LSTM forecast": pred[sample_idx]},
         cfg.FIGURE_DIR / "07_lstm_forecast.png",
         "LSTM 12-hour forecast (test window)",
     )

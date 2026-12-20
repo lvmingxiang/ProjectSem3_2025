@@ -1,5 +1,5 @@
-"""Generate report figures that are not produced by the modelling pipeline:
-a wiring diagram and a sprint burndown chart.
+"""Produce report figures that the modelling pipeline does not emit:
+the wiring diagram and the sprint burndown chart.
 
     python tools/make_diagrams.py
 
@@ -7,7 +7,7 @@ Writes:
     figures/13_wiring_diagram.png
     figures/14_burndown.png
 
-The system data-flow diagram is generated separately by tools/make_data_flow.py.
+The system data-flow diagram is produced separately by tools/make_data_flow.py.
 """
 from __future__ import annotations
 

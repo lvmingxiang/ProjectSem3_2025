@@ -1,12 +1,12 @@
-"""Central configuration for the Raspberry Pi plant moisture / humidity project.
+"""Central settings for the Raspberry Pi plant moisture / humidity project.
 
-Every script imports its paths and modelling constants from here, so the whole
-pipeline can be re-pointed at a new dataset by editing a single file.
+Every module imports its directory paths and modelling constants from this file,
+so the whole pipeline can be re-pointed at a new dataset by editing one place.
 """
 from pathlib import Path
 
 # --------------------------------------------------------------------------- #
-# Paths
+# Directory and artifact paths
 # --------------------------------------------------------------------------- #
 PROJECT_ROOT = Path(__file__).resolve().parent
 DATA_DIR = PROJECT_ROOT / "data"
@@ -27,20 +27,20 @@ for _directory in (DATA_DIR, MODEL_DIR, FIGURE_DIR, OUTPUT_DIR):
     _directory.mkdir(parents=True, exist_ok=True)
 
 # --------------------------------------------------------------------------- #
-# Sensor / logging settings (Raspberry Pi)
+# Sensor and logging settings (Raspberry Pi)
 # --------------------------------------------------------------------------- #
 DHT_PIN = 4                 # DHT22 data pin (GPIO4 / physical pin 7)
-ADC_CHANNEL = 0             # MCP3008 channel used by the soil probe
+ADC_CHANNEL = 0             # MCP3008 channel connected to the soil probe
 ADC_CLK, ADC_MISO, ADC_MOSI, ADC_CS = 11, 9, 10, 8   # SPI pins (BCM)
-SAMPLE_INTERVAL_MIN = 30    # assignment requires a sample every 30 minutes
-SOIL_DRY_RAW = 520          # ADC value in dry air  -> calibrate per probe
-SOIL_WET_RAW = 260          # ADC value in a glass of water -> calibrate
+SAMPLE_INTERVAL_MIN = 30    # the assignment requires one sample every 30 minutes
+SOIL_DRY_RAW = 520          # ADC reading in dry air  -> calibrate per probe
+SOIL_WET_RAW = 260          # ADC reading in a glass of water -> calibrate
 
-# FC-28 digital output (DO) fallback: no ADC / DHT22 required
+# FC-28 digital output (DO) fallback: no ADC or DHT22 required
 SOIL_DIGITAL_PIN = 17       # FC-28 DO (GPIO17 / physical pin 11)
-SOIL_DIGITAL_WET_LEVEL = 0  # this FC-28 module outputs LOW when the probe is wet
+SOIL_DIGITAL_WET_LEVEL = 0  # this FC-28 board pulls the line LOW when the probe is wet
 
-# Column names written by the logger and used by every later stage
+# Column names written by the logger and reused by every later stage
 COL_TIME = "timestamp"
 COL_TEMP = "temperature_c"
 COL_HUM = "humidity_pct"
@@ -51,10 +51,10 @@ TARGET = COL_HUM            # humidity trend is the project objective
 # --------------------------------------------------------------------------- #
 # Pre-processing
 # --------------------------------------------------------------------------- #
-RESAMPLE_RULE = "30min"     # fixed time grid
+RESAMPLE_RULE = "30min"     # fixed regular time grid
 INTERP_LIMIT = 4            # fill at most 2 hours of consecutive gaps
-MEDIAN_WINDOW = 3           # median filter kills single-sample spikes
-MA_WINDOW = 5               # centred moving average (2.5 h) smooths noise
+MEDIAN_WINDOW = 3           # median filter removes single-sample spikes
+MA_WINDOW = 5               # centred moving average (2.5 h) smooths residual noise
 
 # --------------------------------------------------------------------------- #
 # Modelling
@@ -77,4 +77,3 @@ LSTM_BATCH = 16
 LSTM_PATIENCE = 15
 
 RIDGE_ALPHA = 1.0           # regularisation strength of the linear baseline
-

@@ -1,17 +1,17 @@
-﻿"""Download COSMOS-UK 30-minute records and convert them to the project schema.
+﻿"""Retrieve COSMOS-UK half-hour records and map them onto the project schema.
 
 COSMOS-UK is a UKCEH soil-moisture and meteorology network. Its public
-OGC-EDR API (https://cosmos-api.ceh.ac.uk) serves 30-minute data for 50+
-sites without an API key.  This module pulls one site and keeps three
+OGC-EDR API (https://cosmos-api.ceh.ac.uk) serves 30-minute records for more
+than 50 sites without an API key. This module pulls one site and keeps three
 parameters:
 
     ta          air temperature (degC)   -> temperature_c
     rh          relative humidity (%)    -> humidity_pct
     tdt1_vwc    soil water content (%)   -> soil_moisture_pct
 
-The result is written to ``data/soil_moisture_raw.csv`` in the same format the
+The result is written to ``data/soil_moisture_raw.csv`` in the same layout the
 Raspberry Pi logger produces, so ``preprocess.py`` and the models do not need
-to know where the data came from.
+to know where the records came from.
 
 Examples
 --------
@@ -19,7 +19,7 @@ Examples
     python -m src.fetch_cosmos --site WIMPL --start 2025-06-01 --end 2025-06-15
     python -m src.fetch_cosmos --zip data/cosmos_raw.zip
 
-Data licence: Open Government Licence v3.0.  Citation: Cooper et al. (2021),
+Data licence: Open Government Licence v3.0. Citation: Cooper et al. (2021),
 Earth System Science Data 13, 1737-1757, https://doi.org/10.5194/essd-13-1737-2021
 """
 from __future__ import annotations
@@ -52,7 +52,7 @@ DATA_LINE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 
 def fetch(site: str, start: str, end: str, target: Path,
           params: tuple[str, ...] = DEFAULT_PARAMS) -> Path:
-    """GET one site/window as CSV-in-ZIP and save it next to the dataset."""
+    """Request one site/window as a CSV-in-ZIP and persist it beside the dataset."""
     query = urllib.parse.urlencode(
         {
             "datetime": f"{start}T00:00:00Z/{end}T00:00:00Z",
@@ -71,7 +71,7 @@ def fetch(site: str, start: str, end: str, target: Path,
 
 
 def _read_member(path: Path) -> tuple[pd.DataFrame, dict]:
-    """Parse a COSMOS CSV: metadata lines first, then timestamped rows."""
+    """Parse one COSMOS CSV: header metadata first, then timestamped readings."""
     lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
     first_data = next((i for i, line in enumerate(lines) if DATA_LINE.match(line)), None)
     if first_data is None:
@@ -194,4 +194,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

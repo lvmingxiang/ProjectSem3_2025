@@ -1,4 +1,4 @@
-"""Shared helpers: plotting style, metrics and reusable figures."""
+"""Shared helpers: plot styling, evaluation metrics and reusable figures."""
 from __future__ import annotations
 
 import json
@@ -51,7 +51,7 @@ setup_style()
 
 
 # --------------------------------------------------------------------------- #
-# Metrics
+# Evaluation metrics
 # --------------------------------------------------------------------------- #
 def regression_metrics(y_true, y_pred) -> dict[str, float]:
     y_true = np.asarray(y_true, dtype=float).ravel()
@@ -80,13 +80,13 @@ def save_json(payload: dict, path: Path) -> None:
 
 
 # --------------------------------------------------------------------------- #
-# Data helpers
+# Data loading helpers
 # --------------------------------------------------------------------------- #
 def load_processed(path: Path = cfg.PROCESSED_CSV) -> pd.DataFrame:
-    df = pd.read_csv(path, parse_dates=[cfg.COL_TIME], index_col=cfg.COL_TIME)
-    if df.index.tz is None:
-        df.index = df.index.tz_localize("UTC")
-    return df
+    frame = pd.read_csv(path, parse_dates=[cfg.COL_TIME], index_col=cfg.COL_TIME)
+    if frame.index.tz is None:
+        frame.index = frame.index.tz_localize("UTC")
+    return frame
 
 
 def chrono_split(n: int, ratio: float = cfg.TRAIN_RATIO) -> int:
@@ -94,7 +94,7 @@ def chrono_split(n: int, ratio: float = cfg.TRAIN_RATIO) -> int:
 
 
 # --------------------------------------------------------------------------- #
-# Figures
+# Reusable figures
 # --------------------------------------------------------------------------- #
 def _format_time_axis(ax) -> None:
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b\n%H:%M"))
@@ -104,11 +104,11 @@ def _format_time_axis(ax) -> None:
 def plot_denoising(df: pd.DataFrame, path: Path | None = None) -> Path:
     path = path or cfg.FIGURE_DIR / "01_denoising.png"
     fig, axes = plt.subplots(3, 1, figsize=(11, 8), sharex=True)
-    for ax, column in zip(axes, cfg.VALUE_COLS):
-        ax.plot(df.index, df[column], color="#b0b0b0", lw=0.8, label="raw (cleaned)")
-        ax.plot(df.index, df[f"{column}_smooth"], color=COLORS[column], lw=1.8,
+    for ax, channel in zip(axes, cfg.VALUE_COLS):
+        ax.plot(df.index, df[channel], color="#b0b0b0", lw=0.8, label="raw (cleaned)")
+        ax.plot(df.index, df[f"{channel}_smooth"], color=COLORS[channel], lw=1.8,
                 label="median + moving average")
-        ax.set_ylabel(LABELS[column])
+        ax.set_ylabel(LABELS[channel])
         ax.legend(loc="upper right", ncol=2, fontsize=8)
     axes[0].set_title("Denoising: raw signal vs filtered signal (30-min grid)")
     _format_time_axis(axes[-1])
@@ -122,9 +122,9 @@ def plot_denoising(df: pd.DataFrame, path: Path | None = None) -> Path:
 def plot_time_series(df: pd.DataFrame, path: Path | None = None) -> Path:
     path = path or cfg.FIGURE_DIR / "02_time_series.png"
     fig, axes = plt.subplots(3, 1, figsize=(11, 8), sharex=True)
-    for ax, column in zip(axes, cfg.VALUE_COLS):
-        ax.plot(df.index, df[f"{column}_smooth"], color=COLORS[column], lw=1.6)
-        ax.set_ylabel(LABELS[column])
+    for ax, channel in zip(axes, cfg.VALUE_COLS):
+        ax.plot(df.index, df[f"{channel}_smooth"], color=COLORS[channel], lw=1.6)
+        ax.set_ylabel(LABELS[channel])
     axes[0].set_title("Sensor trends over the analysis period")
     axes[-1].set_xlabel("Time")
     _format_time_axis(axes[-1])
@@ -138,11 +138,12 @@ def plot_time_series(df: pd.DataFrame, path: Path | None = None) -> Path:
 def plot_distributions(df: pd.DataFrame, path: Path | None = None) -> Path:
     path = path or cfg.FIGURE_DIR / "03_distributions.png"
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.4))
-    for ax, column in zip(axes, cfg.VALUE_COLS):
-        data = df[f"{column}_smooth"].dropna()
-        ax.hist(data, bins=24, color=COLORS[column], alpha=0.75, edgecolor="white")
-        ax.axvline(data.mean(), color="black", ls="--", lw=1.2, label=f"mean {data.mean():.1f}")
-        ax.set_title(LABELS[column])
+    for ax, channel in zip(axes, cfg.VALUE_COLS):
+        channel_data = df[f"{channel}_smooth"].dropna()
+        ax.hist(channel_data, bins=24, color=COLORS[channel], alpha=0.75, edgecolor="white")
+        ax.axvline(channel_data.mean(), color="black", ls="--", lw=1.2,
+                   label=f"mean {channel_data.mean():.1f}")
+        ax.set_title(LABELS[channel])
         ax.set_ylabel("count")
         ax.legend(fontsize=8)
     fig.suptitle("Distribution of the three channels after denoising", fontweight="bold", y=1.02)
@@ -154,16 +155,16 @@ def plot_distributions(df: pd.DataFrame, path: Path | None = None) -> Path:
 
 def plot_correlation(df: pd.DataFrame, path: Path | None = None) -> Path:
     path = path or cfg.FIGURE_DIR / "04_correlation.png"
-    columns = [f"{c}_smooth" for c in cfg.VALUE_COLS]
-    corr = df[columns].corr()
+    smooth_cols = [f"{c}_smooth" for c in cfg.VALUE_COLS]
+    corr = df[smooth_cols].corr()
     fig, ax = plt.subplots(figsize=(4.6, 4))
     image = ax.imshow(corr, cmap="RdBu_r", vmin=-1, vmax=1)
-    ax.set_xticks(range(len(columns)))
-    ax.set_yticks(range(len(columns)))
-    ax.set_xticklabels([c.replace("_smooth", "") for c in columns], rotation=30, ha="right")
-    ax.set_yticklabels([c.replace("_smooth", "") for c in columns])
-    for i in range(len(columns)):
-        for j in range(len(columns)):
+    ax.set_xticks(range(len(smooth_cols)))
+    ax.set_yticks(range(len(smooth_cols)))
+    ax.set_xticklabels([c.replace("_smooth", "") for c in smooth_cols], rotation=30, ha="right")
+    ax.set_yticklabels([c.replace("_smooth", "") for c in smooth_cols])
+    for i in range(len(smooth_cols)):
+        for j in range(len(smooth_cols)):
             ax.text(j, i, f"{corr.iloc[i, j]:.2f}", ha="center", va="center",
                     color="white" if abs(corr.iloc[i, j]) > 0.6 else "black", fontsize=9)
     ax.set_title("Pearson correlation (denoised)")
@@ -179,14 +180,13 @@ def plot_daily_profile(df: pd.DataFrame, path: Path | None = None) -> Path:
     path = path or cfg.FIGURE_DIR / "05_daily_profile.png"
     local = df.copy()
     local.index = local.index.tz_convert("Asia/Shanghai")
-    hour = local.index.hour + local.index.minute / 60.0
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.4), sharex=True)
-    for ax, column in zip(axes, cfg.VALUE_COLS):
-        grouped = local[f"{column}_smooth"].groupby(local.index.hour).agg(["mean", "std"])
-        ax.plot(grouped.index, grouped["mean"], color=COLORS[column], marker="o", ms=3)
-        ax.fill_between(grouped.index, grouped["mean"] - grouped["std"],
-                        grouped["mean"] + grouped["std"], color=COLORS[column], alpha=0.18)
-        ax.set_title(LABELS[column])
+    for ax, channel in zip(axes, cfg.VALUE_COLS):
+        profile = local[f"{channel}_smooth"].groupby(local.index.hour).agg(["mean", "std"])
+        ax.plot(profile.index, profile["mean"], color=COLORS[channel], marker="o", ms=3)
+        ax.fill_between(profile.index, profile["mean"] - profile["std"],
+                        profile["mean"] + profile["std"], color=COLORS[channel], alpha=0.18)
+        ax.set_title(LABELS[channel])
         ax.set_xlabel("hour of day")
     axes[0].set_ylabel("mean ± 1 sd")
     fig.suptitle("Average daily cycle (local time)", fontweight="bold", y=1.02)

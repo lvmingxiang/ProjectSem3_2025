@@ -1,7 +1,7 @@
-"""Exploratory data analysis for the plant-sensor dataset.
+"""Exploratory analysis of the plant-sensor records.
 
-Produces the descriptive-statistics table and the figures used in the report:
-time-series trends, distributions, correlation matrix and the daily cycle.
+Builds the descriptive-statistics table and the report figures: time-series
+trends, channel distributions, correlation matrix and the average daily cycle.
 
     python -m src.eda
 """
@@ -18,10 +18,11 @@ from src import utils
 
 
 def describe(df: pd.DataFrame) -> pd.DataFrame:
-    rows = {}
-    for column in cfg.VALUE_COLS:
-        series = df[f"{column}_smooth"]
-        rows[column] = {
+    """Per-channel summary statistics (location, spread, quantiles and coefficient of variation)."""
+    summary = {}
+    for channel in cfg.VALUE_COLS:
+        series = df[f"{channel}_smooth"]
+        summary[channel] = {
             "mean": series.mean(),
             "std": series.std(),
             "min": series.min(),
@@ -32,30 +33,30 @@ def describe(df: pd.DataFrame) -> pd.DataFrame:
             "range": series.max() - series.min(),
             "cv_pct": series.std() / series.mean() * 100,
         }
-    table = pd.DataFrame(rows).T
+    table = pd.DataFrame(summary).T
     return table.round(3)
 
 
 def trend_report(df: pd.DataFrame) -> pd.DataFrame:
-    """Start-to-end drift per channel, useful for the 'drying' narrative."""
-    rows = {}
-    for column in cfg.VALUE_COLS:
-        series = df[f"{column}_smooth"].dropna()
+    """End-to-end drift for each channel, supporting the drying/cycling narrative."""
+    summary = {}
+    for channel in cfg.VALUE_COLS:
+        series = df[f"{channel}_smooth"].dropna()
         hours = (series.index[-1] - series.index[0]).total_seconds() / 3600
         slope = np.polyfit(np.arange(len(series)) * (hours / max(len(series) - 1, 1)),
                            series.to_numpy(), 1)[0]
-        rows[column] = {
+        summary[channel] = {
             "first": series.iloc[0],
             "last": series.iloc[-1],
             "delta": series.iloc[-1] - series.iloc[0],
             "slope_per_hour": slope,
         }
-    return pd.DataFrame(rows).T.round(3)
+    return pd.DataFrame(summary).T.round(3)
 
 
 def correlate(df: pd.DataFrame) -> pd.DataFrame:
-    columns = [f"{c}_smooth" for c in cfg.VALUE_COLS]
-    return df[columns].corr().round(3)
+    smooth_cols = [f"{channel}_smooth" for channel in cfg.VALUE_COLS]
+    return df[smooth_cols].corr().round(3)
 
 
 def run(processed_path: Path = cfg.PROCESSED_CSV) -> dict:

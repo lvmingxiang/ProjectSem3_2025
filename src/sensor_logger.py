@@ -1,4 +1,4 @@
-"""Raspberry Pi data logger: DHT22 (air temperature/humidity) + soil probe.
+"""Raspberry Pi logger: DHT22 (air temperature/humidity) plus the soil probe.
 
 Hardware
 --------
@@ -37,7 +37,7 @@ import config as cfg
 # Hardware back-ends
 # --------------------------------------------------------------------------- #
 class PiSensors:
-    """Thin, dependency-light wrapper around the two sensors."""
+    """Small wrapper over the DHT22 and the MCP3008 ADC."""
 
     def __init__(self) -> None:
         import adafruit_dht  # noqa: PLC0415 - optional hardware dependency
@@ -81,13 +81,13 @@ class PiSensors:
 
 def soil_percent(raw_value: int | float, dry: int = cfg.SOIL_DRY_RAW,
                  wet: int = cfg.SOIL_WET_RAW) -> float:
-    """Linear calibration of the raw ADC reading to 0-100 % volumetric water."""
+    """Linearly map the raw ADC reading to a 0-100 % volumetric water value."""
     percent = (dry - float(raw_value)) * 100.0 / (dry - wet)
     return max(0.0, min(100.0, percent))
 
 
 class SimulatedSensors:
-    """Deterministic-ish sensor emulator used for tests and the fallback path."""
+    """Deterministic-ish sensor emulator for tests and the fallback path."""
 
     def __init__(self) -> None:
         self._soil = 55.0
@@ -112,10 +112,10 @@ class SimulatedSensors:
 
 
 class DigitalSoilSensors:
-    """FC-28 digital output (DO) only: records wet/dry as 100 / 0 percent.
+    """FC-28 digital output only: wet/dry recorded as 100 / 0 percent.
 
-    Temperature and humidity are left empty because this minimal setup has no
-    DHT22.  Use it when only the soil comparator board is available.
+    Temperature and humidity stay empty because this minimal setup has no DHT22.
+    Use it when only the soil comparator board is connected.
     """
 
     def __init__(self, pin: int = cfg.SOIL_DIGITAL_PIN,

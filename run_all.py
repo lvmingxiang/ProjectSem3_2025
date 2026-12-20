@@ -1,10 +1,10 @@
-"""End-to-end pipeline: simulate/collect -> preprocess -> EDA -> models -> report.
+"""End-to-end pipeline: collect/simulate -> preprocess -> EDA -> models -> report.
 
     python run_all.py             # full run with the simulated dataset
     python run_all.py --real      # use the CSV already in data/ (skip simulation)
 
-Each stage is a separate module, so any step can also be run on its own
-(see README.md).
+Each stage is its own module, so any step can also be run on its own (see
+README.md).
 """
 from __future__ import annotations
 
@@ -29,21 +29,21 @@ STEPS = [
 
 def run_step(name: str, args: list[str]) -> None:
     print(f"\n{'=' * 70}\n>> {name}\n{'=' * 70}")
-    started = time.perf_counter()
-    result = subprocess.run([sys.executable, *args], cwd=cfg.PROJECT_ROOT)
-    if result.returncode != 0:
-        raise SystemExit(f"step '{name}' failed with exit code {result.returncode}")
-    print(f">> {name} finished in {time.perf_counter() - started:.1f}s")
+    t0 = time.perf_counter()
+    proc = subprocess.run([sys.executable, *args], cwd=cfg.PROJECT_ROOT)
+    if proc.returncode != 0:
+        raise SystemExit(f"step '{name}' failed with exit code {proc.returncode}")
+    print(f">> {name} finished in {time.perf_counter() - t0:.1f}s")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--real", action="store_true", help="skip data simulation")
     args = parser.parse_args()
-    for name, command in STEPS:
-        if args.real and name == "simulate":
+    for stage, cmd in STEPS:
+        if args.real and stage == "simulate":
             continue
-        run_step(name, command)
+        run_step(stage, cmd)
     print("\nAll stages complete. Figures -> figures/, metrics -> outputs/")
 
 

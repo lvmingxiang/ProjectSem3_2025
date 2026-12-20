@@ -1,8 +1,8 @@
-"""On-device forecast: predict the next 12 hours from the newest 48 samples.
+"""On-device forecast: the next 12 hours from the most recent 48 samples.
 
-Runs on the Raspberry Pi after the logger has collected at least 24 hours of
-data.  Uses the Keras model by default, or the quantised TFLite copy (faster,
-smaller) when ``--tflite`` is given.
+Runs on the Raspberry Pi once the logger has collected at least 24 hours of
+records. The Keras model is the default; the quantised TFLite copy (smaller and
+faster) is used when ``--tflite`` points at it.
 
     python -m src.predict_realtime
     python -m src.predict_realtime --tflite models/lstm_humidity.tflite
@@ -24,10 +24,10 @@ def load_scaler() -> dict:
 
 
 def last_window(df: pd.DataFrame, window: int = cfg.WINDOW_STEPS) -> np.ndarray:
-    columns = [f"{column}_norm" for column in cfg.VALUE_COLS]
+    norm_cols = [f"{column}_norm" for column in cfg.VALUE_COLS]
     if len(df) < window:
         raise ValueError(f"need at least {window} samples, got {len(df)}")
-    return df[columns].to_numpy(dtype=np.float32)[-window:][None, :, :]
+    return df[norm_cols].to_numpy(dtype=np.float32)[-window:][None, :, :]
 
 
 def forecast_keras(window: np.ndarray) -> np.ndarray:

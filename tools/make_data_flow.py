@@ -1,4 +1,4 @@
-"""Draw the system data-flow diagram in a report-slide style.
+"""Render the system data-flow diagram in a report-slide style.
 
     python tools/make_data_flow.py
 

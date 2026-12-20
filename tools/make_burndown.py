@@ -1,19 +1,19 @@
-"""Build the Part-1 Agile workbook: sprint plan, user stories, burndown chart.
+"""Assemble the Part-1 Agile workbook: sprint plan, user stories and burndown chart.
 
     python tools/make_burndown.py
 
-Creates ``outputs/Sprint_Burndown.xlsx`` with five sheets:
-    Sprint Plan  - one two-week sprint, tasks, estimates, status
-    User Stories - story / acceptance criteria / priority / estimate
-    Burndown     - ideal vs actual remaining hours + embedded line chart
-    Daily Scrum  - progress recorded from completed backlog items
-    Method       - how ACTUAL progress was derived without a time clock
+Produces ``outputs/Sprint_Burndown.xlsx`` with five sheets:
+    Sprint Plan  - one two-week sprint, tasks, estimates and status
+    User Stories - story, acceptance criteria, priority and estimate
+    Burndown     - ideal vs actual remaining hours, with an embedded line chart
+    Daily Scrum  - progress logged against completed backlog items
+    Method       - how ACTUAL progress was derived without a running time clock
 
-Because continuous time logging was not practical, the actual line is an
+Continuous time logging was not practical, so the actual line is an
 estimate-based burndown: at the end of each sprint day the remaining work is
 the sum of the estimated hours of the backlog items that are not yet done.
 This records real progress (completed tasks) in hours without pretending to
-have measured every minute of effort.  The Method sheet states this openly.
+have measured every minute of effort. The Method sheet states this openly.
 """
 from __future__ import annotations
 
