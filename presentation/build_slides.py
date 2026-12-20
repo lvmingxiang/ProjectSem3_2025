@@ -6,6 +6,7 @@ Output: presentation/ProjectSem3_2025_presentation_final_v2.pptx
 """
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 from PIL import Image
@@ -18,6 +19,17 @@ from pptx.util import Inches, Pt
 ROOT = Path(__file__).resolve().parent.parent
 FIG = ROOT / "figures"
 HW = FIG / "hardware"
+
+
+def _commit_count() -> int:
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(ROOT), "rev-list", "--count", "HEAD"],
+            capture_output=True, text=True, check=True,
+        )
+        return int(out.stdout.strip())
+    except Exception:
+        return 0
 OUT = ROOT / "presentation" / "ProjectSem3_2025_presentation_final_v2.pptx"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
@@ -730,7 +742,7 @@ def conclusion_slide(presentation: Presentation):
         ("Reproducibility:", "15 figures, data, models, Sprint workbook, report and video."),
     ], size=16, space_after=17)
     add_band(slide, 0.55, 5.45, 7.0, 0.62,
-             "13 commits  ·  15 figures  ·  6 hardware images  ·  1 Sprint workbook",
+             f"{_commit_count()} commits  ·  15 figures  ·  6 hardware images  ·  1 Sprint workbook",
              GREEN_SOFT, 11.5)
     card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(8.0), Inches(1.4),
                                   Inches(4.85), Inches(4.5))
@@ -767,7 +779,7 @@ def conclusion_slide(presentation: Presentation):
     p = tf.add_paragraph()
     p.space_before = Pt(10)
     r = p.add_run()
-    r.text = "Demo video: Bilibili link in the report"
+    r.text = "Demo video: bilibili.com/video/BV1JwUHzwEcXz"
     r.font.name = "Segoe UI"
     r.font.size = Pt(12)
     r.font.color.rgb = MUTED
